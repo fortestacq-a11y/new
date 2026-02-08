@@ -49,12 +49,12 @@ export function AppSidebar() {
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 pl-2 pt-1">
               {sortingAlgos.map((algo) => (
-                <Link key={algo.slug} to={`/ algorithms / ${algo.slug} `}>
+                <Link key={algo.slug} to={`/algorithms/${algo.slug}`}>
                   <Button
                     variant="ghost"
                     className={cn(
                       "w-full justify-start h-9 text-sm font-medium rounded-md pl-9 transition-all duration-200",
-                      location.pathname === `/ algorithms / ${algo.slug} `
+                      location.pathname === `/algorithms/${algo.slug}`
                         ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                     )}
@@ -79,12 +79,12 @@ export function AppSidebar() {
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 pl-2 pt-1">
               {searchingAlgos.map((algo) => (
-                <Link key={algo.slug} to={`/ algorithms / ${algo.slug} `}>
+                <Link key={algo.slug} to={`/algorithms/${algo.slug}`}>
                   <Button
                     variant="ghost"
                     className={cn(
                       "w-full justify-start h-9 text-sm font-medium rounded-md pl-9 transition-all duration-200",
-                      location.pathname === `/ algorithms / ${algo.slug} `
+                      location.pathname === `/algorithms/${algo.slug}`
                         ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                     )}
@@ -109,12 +109,12 @@ export function AppSidebar() {
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 pl-2 pt-1">
               {graphAlgos.map((algo) => (
-                <Link key={algo.slug} to={`/ algorithms / ${algo.slug} `}>
+                <Link key={algo.slug} to={`/algorithms/${algo.slug}`}>
                   <Button
                     variant="ghost"
                     className={cn(
                       "w-full justify-start h-9 text-sm font-medium rounded-md pl-9 transition-all duration-200",
-                      location.pathname === `/ algorithms / ${algo.slug} `
+                      location.pathname === `/algorithms/${algo.slug}`
                         ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                     )}
