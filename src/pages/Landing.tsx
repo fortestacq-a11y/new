@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
-import { ArrowRight, BarChart3, Search, Network, Github, Moon, Sun, CheckCircle2, Zap, BookOpen, Code2 } from "lucide-react";
+import { ArrowRight, BarChart3, Search, Network, Moon, Sun } from "lucide-react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { LiquidEffectAnimation } from "@/components/ui/liquid-effect-animation";
 import { useState, useEffect } from "react";
@@ -334,15 +334,6 @@ function StepItem({ number, title, description }: { number: string, title: strin
         <h3 className="text-xl font-bold mb-2">{title}</h3>
         <p className="text-muted-foreground">{description}</p>
       </div>
-    </div>
-  );
-}
-
-function StatItem({ number, label }: { number: string, label: string }) {
-  return (
-    <div className="space-y-2">
-      <div className="text-4xl md:text-5xl font-bold font-serif">{number}</div>
-      <div className="text-primary-foreground/70 uppercase tracking-widest text-sm font-medium">{label}</div>
     </div>
   );
 }

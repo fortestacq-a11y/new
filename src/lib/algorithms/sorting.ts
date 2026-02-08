@@ -6,25 +6,25 @@ export type SortStep = {
 };
 
 export function* bubbleSort(array: number[]): Generator<SortStep> {
-  let arr = [...array];
-  let n = arr.length;
-  
+  const arr = [...array];
+  const n = arr.length;
+
   for (let i = 0; i < n - 1; i++) {
     for (let j = 0; j < n - i - 1; j++) {
-      yield { type: "compare", indices: [j, j + 1], array: [...arr], description: `Comparing ${arr[j]} and ${arr[j+1]}` };
+      yield { type: "compare", indices: [j, j + 1], array: [...arr], description: `Comparing ${arr[j]} and ${arr[j + 1]}` };
       if (arr[j] > arr[j + 1]) {
         [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
-        yield { type: "swap", indices: [j, j + 1], array: [...arr], description: `Swapping ${arr[j+1]} and ${arr[j]}` };
+        yield { type: "swap", indices: [j, j + 1], array: [...arr], description: `Swapping ${arr[j + 1]} and ${arr[j]}` };
       }
     }
-    yield { type: "sorted", indices: [n - i - 1], array: [...arr], description: `${arr[n-i-1]} is sorted` };
+    yield { type: "sorted", indices: [n - i - 1], array: [...arr], description: `${arr[n - i - 1]} is sorted` };
   }
   yield { type: "sorted", indices: [0], array: [...arr], description: "Array is sorted" };
 }
 
 export function* selectionSort(array: number[]): Generator<SortStep> {
-  let arr = [...array];
-  let n = arr.length;
+  const arr = [...array];
+  const n = arr.length;
 
   for (let i = 0; i < n; i++) {
     let minIdx = i;
@@ -43,13 +43,13 @@ export function* selectionSort(array: number[]): Generator<SortStep> {
 }
 
 export function* insertionSort(array: number[]): Generator<SortStep> {
-  let arr = [...array];
-  let n = arr.length;
+  const arr = [...array];
+  const n = arr.length;
 
   for (let i = 1; i < n; i++) {
-    let key = arr[i];
+    const key = arr[i];
     let j = i - 1;
-    
+
     yield { type: "compare", indices: [i], array: [...arr], description: `Selected ${key} to insert` };
 
     while (j >= 0 && arr[j] > key) {
@@ -62,28 +62,28 @@ export function* insertionSort(array: number[]): Generator<SortStep> {
     yield { type: "overwrite", indices: [j + 1], array: [...arr], description: `Inserted ${key} at position ${j + 1}` };
   }
   // Mark all as sorted at the end
-  for(let i=0; i<n; i++) yield { type: "sorted", indices: [i], array: [...arr] };
+  for (let i = 0; i < n; i++) yield { type: "sorted", indices: [i], array: [...arr] };
 }
 
 export function* quickSort(array: number[]): Generator<SortStep> {
-  let arr = [...array];
+  const arr = [...array];
   yield* quickSortHelper(arr, 0, arr.length - 1);
   // Mark all as sorted
-  for(let i=0; i<arr.length; i++) yield { type: "sorted", indices: [i], array: [...arr] };
+  for (let i = 0; i < arr.length; i++) yield { type: "sorted", indices: [i], array: [...arr] };
 }
 
 function* quickSortHelper(arr: number[], low: number, high: number): Generator<SortStep> {
   if (low < high) {
-    let piIndex = yield* partition(arr, low, high);
+    const piIndex = yield* partition(arr, low, high);
     yield* quickSortHelper(arr, low, piIndex - 1);
     yield* quickSortHelper(arr, piIndex + 1, high);
   }
 }
 
 function* partition(arr: number[], low: number, high: number): Generator<SortStep> {
-  let pivot = arr[high];
+  const pivot = arr[high];
   let i = low - 1;
-  
+
   for (let j = low; j < high; j++) {
     yield { type: "compare", indices: [j, high], array: [...arr], description: `Comparing ${arr[j]} with pivot ${pivot}` };
     if (arr[j] < pivot) {
@@ -100,7 +100,7 @@ function* partition(arr: number[], low: number, high: number): Generator<SortSte
 export function* mergeSort(array: number[]): Generator<SortStep> {
   let arr = [...array];
   yield* mergeSortHelper(arr, 0, arr.length - 1);
-  for(let i=0; i<arr.length; i++) yield { type: "sorted", indices: [i], array: [...arr] };
+  for (let i = 0; i < arr.length; i++) yield { type: "sorted", indices: [i], array: [...arr] };
 }
 
 function* mergeSortHelper(arr: number[], l: number, r: number): Generator<SortStep> {

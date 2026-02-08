@@ -1,8 +1,9 @@
+
 import { Link, useLocation } from "react-router";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BarChart3, Search, Home, ChevronDown, ChevronRight, Network, Settings2 } from "lucide-react";
+import { BarChart3, Search, Home, ChevronDown, ChevronRight, Network } from "lucide-react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -31,10 +32,10 @@ export function AppSidebar() {
           <span className="font-serif font-bold text-lg tracking-tight group-hover:opacity-80 transition-opacity">Open Algorithms</span>
         </Link>
       </div>
-      
+
       <ScrollArea className="flex-1 py-6">
         <div className="px-4 space-y-8">
-          
+
           {/* Sorting Section */}
           <Collapsible open={isSortingOpen} onOpenChange={setIsSortingOpen} className="space-y-2">
             <CollapsibleTrigger asChild>
@@ -43,18 +44,18 @@ export function AppSidebar() {
                   <BarChart3 className="h-4 w-4 opacity-70" />
                   Sorting
                 </span>
-                {isSortingOpen ? <ChevronDown className="h-4 w-4 opacity-50" /> : <ChevronRight className="h-4 w-4 opacity-50" /> }
+                {isSortingOpen ? <ChevronDown className="h-4 w-4 opacity-50" /> : <ChevronRight className="h-4 w-4 opacity-50" />}
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 pl-2 pt-1">
               {sortingAlgos.map((algo) => (
-                <Link key={algo.slug} to={`/algorithms/${algo.slug}`}>
+                <Link key={algo.slug} to={`/ algorithms / ${algo.slug} `}>
                   <Button
                     variant="ghost"
                     className={cn(
                       "w-full justify-start h-9 text-sm font-medium rounded-md pl-9 transition-all duration-200",
-                      location.pathname === `/algorithms/${algo.slug}` 
-                        ? "bg-primary/10 text-primary font-semibold" 
+                      location.pathname === `/ algorithms / ${algo.slug} `
+                        ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                     )}
                   >
@@ -73,18 +74,18 @@ export function AppSidebar() {
                   <Search className="h-4 w-4 opacity-70" />
                   Searching
                 </span>
-                {isSearchingOpen ? <ChevronDown className="h-4 w-4 opacity-50" /> : <ChevronRight className="h-4 w-4 opacity-50" /> }
+                {isSearchingOpen ? <ChevronDown className="h-4 w-4 opacity-50" /> : <ChevronRight className="h-4 w-4 opacity-50" />}
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 pl-2 pt-1">
               {searchingAlgos.map((algo) => (
-                <Link key={algo.slug} to={`/algorithms/${algo.slug}`}>
+                <Link key={algo.slug} to={`/ algorithms / ${algo.slug} `}>
                   <Button
                     variant="ghost"
                     className={cn(
                       "w-full justify-start h-9 text-sm font-medium rounded-md pl-9 transition-all duration-200",
-                      location.pathname === `/algorithms/${algo.slug}` 
-                        ? "bg-primary/10 text-primary font-semibold" 
+                      location.pathname === `/ algorithms / ${algo.slug} `
+                        ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                     )}
                   >
@@ -103,18 +104,18 @@ export function AppSidebar() {
                   <Network className="h-4 w-4 opacity-70" />
                   Graph
                 </span>
-                {isGraphOpen ? <ChevronDown className="h-4 w-4 opacity-50" /> : <ChevronRight className="h-4 w-4 opacity-50" /> }
+                {isGraphOpen ? <ChevronDown className="h-4 w-4 opacity-50" /> : <ChevronRight className="h-4 w-4 opacity-50" />}
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 pl-2 pt-1">
               {graphAlgos.map((algo) => (
-                <Link key={algo.slug} to={`/algorithms/${algo.slug}`}>
+                <Link key={algo.slug} to={`/ algorithms / ${algo.slug} `}>
                   <Button
                     variant="ghost"
                     className={cn(
                       "w-full justify-start h-9 text-sm font-medium rounded-md pl-9 transition-all duration-200",
-                      location.pathname === `/algorithms/${algo.slug}` 
-                        ? "bg-primary/10 text-primary font-semibold" 
+                      location.pathname === `/ algorithms / ${algo.slug} `
+                        ? "bg-primary/10 text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50"
                     )}
                   >
@@ -130,8 +131,8 @@ export function AppSidebar() {
 
       <div className="p-4 border-t border-border/50 bg-sidebar/50 backdrop-blur-sm">
         <Link to="/">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             className="w-full justify-start h-10 text-sm font-medium rounded-lg border-border/50 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-all shadow-sm"
           >
             <Home className="mr-3 h-4 w-4 opacity-70" />

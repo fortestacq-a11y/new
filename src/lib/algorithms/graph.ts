@@ -16,20 +16,20 @@ export const defaultGraph = [
 ];
 
 export function* bfs(graph: number[][], startNode: number): Generator<GraphStep> {
-  let visited = new Set<number>();
-  let queue = [startNode];
+  const visited = new Set<number>();
+  const queue = [startNode];
   visited.add(startNode);
 
   yield { type: "queue", node: startNode, description: `Starting BFS from node ${startNode}` };
 
   while (queue.length > 0) {
-    let node = queue.shift()!;
+    const node = queue.shift()!;
     yield { type: "visit", node: node, description: `Visiting node ${node}` };
 
-    let neighbors = graph[node] || [];
+    const neighbors = graph[node] || [];
     yield { type: "explore", node: node, neighbors, description: `Exploring neighbors of ${node}: ${neighbors.join(", ")}` };
 
-    for (let neighbor of neighbors) {
+    for (const neighbor of neighbors) {
       if (!visited.has(neighbor)) {
         visited.add(neighbor);
         queue.push(neighbor);
@@ -41,24 +41,24 @@ export function* bfs(graph: number[][], startNode: number): Generator<GraphStep>
 }
 
 export function* dfs(graph: number[][], startNode: number): Generator<GraphStep> {
-  let visited = new Set<number>();
-  let stack = [startNode];
-  
+  const visited = new Set<number>();
+  const stack = [startNode];
+
   yield { type: "queue", node: startNode, description: `Starting DFS from node ${startNode}` };
 
   while (stack.length > 0) {
-    let node = stack.pop()!;
-    
+    const node = stack.pop()!;
+
     if (!visited.has(node)) {
       visited.add(node);
       yield { type: "visit", node: node, description: `Visiting node ${node}` };
-      
-      let neighbors = graph[node] || [];
+
+      const neighbors = graph[node] || [];
       yield { type: "explore", node: node, neighbors, description: `Exploring neighbors of ${node}: ${neighbors.join(", ")}` };
 
       // Push in reverse order to visit in order (optional, but standard for stack DFS)
       for (let i = neighbors.length - 1; i >= 0; i--) {
-        let neighbor = neighbors[i];
+        const neighbor = neighbors[i];
         if (!visited.has(neighbor)) {
           stack.push(neighbor);
           yield { type: "queue", node: neighbor, description: `Pushing neighbor ${neighbor} to stack` };
