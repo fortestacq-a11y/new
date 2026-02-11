@@ -10,6 +10,10 @@ import { defaultGraph } from "@/lib/algorithms/graph";
 import { motion, AnimatePresence } from "framer-motion";
 import { algorithms } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Code, Copy, Check } from "lucide-react";
+import { codeSnippets } from "@/lib/codeSnippets";
+import { toast } from "sonner";
 
 
 export default function AlgorithmPage() {
@@ -23,6 +27,14 @@ export default function AlgorithmPage() {
     return "dark";
   });
 
+  const [isCodeView, setIsCodeView] = useState(false);
+
+  // Lifted State
+  const [array, setArray] = useState<number[]>([]);
+  const [inputStr, setInputStr] = useState("");
+  const [target, setTarget] = useState<number>(0);
+  const [graph, setGraph] = useState(defaultGraph);
+
   useEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
@@ -33,6 +45,34 @@ export default function AlgorithmPage() {
   const toggleTheme = () => {
     setTheme(prev => prev === "light" ? "dark" : "light");
   };
+
+  // Helper to reset data based on algorithm type
+  const resetData = () => {
+    if (!algorithm) return;
+
+    if (algorithm.category === "sorting") {
+      const newArray = Array.from({ length: 24 }, () => Math.floor(Math.random() * 90) + 10);
+      setArray(newArray);
+      setInputStr(newArray.join(", "));
+    } else if (algorithm.category === "searching") {
+      const newArray = Array.from({ length: 16 }, () => Math.floor(Math.random() * 99) + 1);
+      if (algorithm.slug === "binary-search") {
+        newArray.sort((a, b) => a - b);
+      }
+      setArray(newArray);
+      setInputStr(newArray.join(", "));
+      setTarget(newArray[Math.floor(Math.random() * newArray.length)]);
+    } else if (algorithm.category === "graph") {
+      setGraph(defaultGraph);
+    }
+  };
+
+  // Reset on slug change
+  useEffect(() => {
+    resetData();
+    setIsCodeView(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
 
   if (!algorithm) {
     return (
@@ -47,6 +87,14 @@ export default function AlgorithmPage() {
       </div>
     );
   }
+
+  // Derived data for CodeView
+  const vizData = {
+    array,
+    target,
+    graph,
+    visited: [] // This will be populated by the visualizer if we could, but for now we pass basics
+  };
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
@@ -76,6 +124,15 @@ export default function AlgorithmPage() {
               </div>
             </div>
             <div className="h-8 w-px bg-border/50" />
+            <Button
+              variant={isCodeView ? "default" : "outline"}
+              size="sm"
+              onClick={() => setIsCodeView(!isCodeView)}
+              className="gap-2 rounded-full min-w-[90px]"
+            >
+              <Code className="h-4 w-4" />
+              {isCodeView ? "Visualize" : "Code"}
+            </Button>
             <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
               {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
             </Button>
@@ -84,13 +141,58 @@ export default function AlgorithmPage() {
 
         <div className="flex-1 p-6 md:p-8 overflow-hidden flex flex-col">
           <div className="flex-1 bg-card/50 backdrop-blur-sm border border-border/50 rounded-3xl shadow-sm overflow-hidden flex flex-col">
-            {algorithm.category === "sorting" ? (
-              <SortingVisualizer slug={algorithm.slug} />
-            ) : algorithm.category === "searching" ? (
-              <SearchingVisualizer slug={algorithm.slug} />
-            ) : (
-              <GraphVisualizer slug={algorithm.slug} />
-            )}
+            <AnimatePresence mode="wait">
+              {isCodeView ? (
+                <motion.div
+                  key="code"
+                  initial={{ opacity: 0, rotateY: -90 }}
+                  animate={{ opacity: 1, rotateY: 0 }}
+                  exit={{ opacity: 0, rotateY: 90 }}
+                  transition={{ duration: 0.3 }}
+                  className="h-full"
+                >
+                  <CodeView slug={algorithm.slug} data={vizData} />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="visualizer"
+                  initial={{ opacity: 0, rotateY: 90 }}
+                  animate={{ opacity: 1, rotateY: 0 }}
+                  exit={{ opacity: 0, rotateY: -90 }}
+                  transition={{ duration: 0.3 }}
+                  className="h-full flex flex-col"
+                >
+                  {algorithm.category === "sorting" ? (
+                    <SortingVisualizer
+                      slug={algorithm.slug}
+                      array={array}
+                      setArray={setArray}
+                      inputStr={inputStr}
+                      setInputStr={setInputStr}
+                      onReset={resetData}
+                    />
+                  ) : algorithm.category === "searching" ? (
+                    <SearchingVisualizer
+                      slug={algorithm.slug}
+                      array={array}
+                      setArray={setArray}
+                      inputStr={inputStr}
+                      setInputStr={setInputStr}
+                      target={target}
+                      setTarget={setTarget}
+                      onReset={resetData}
+                    />
+                  ) : (
+                    <GraphVisualizer
+                      slug={algorithm.slug}
+                      graph={graph}
+                      setGraph={setGraph}
+                      onReset={resetData}
+                    />
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </main>
@@ -98,9 +200,20 @@ export default function AlgorithmPage() {
   );
 }
 
-function SortingVisualizer({ slug }: { slug: string }) {
-  const [array, setArray] = useState<number[]>([]);
-  const [inputStr, setInputStr] = useState("");
+// -----------------------------------------------------------------------------------------
+// Visualizer Components (Updated to function props)
+// -----------------------------------------------------------------------------------------
+
+interface SortingProps {
+  slug: string;
+  array: number[];
+  setArray: (arr: number[]) => void;
+  inputStr: string;
+  setInputStr: (s: string) => void;
+  onReset: () => void;
+}
+
+function SortingVisualizer({ slug, array, setArray, inputStr, setInputStr, onReset }: SortingProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(50);
   const [stepDescription, setStepDescription] = useState("Ready to start");
@@ -112,10 +225,8 @@ function SortingVisualizer({ slug }: { slug: string }) {
   const generatorRef = useRef<Generator<any> | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  const resetArray = () => {
-    const newArray = Array.from({ length: 24 }, () => Math.floor(Math.random() * 90) + 10);
-    setArray(newArray);
-    setInputStr(newArray.join(", "));
+  // Internal reset for animation state only
+  const resetAnimationState = () => {
     setSortedIndices([]);
     setActiveIndices([]);
     setCompareIndices([]);
@@ -125,31 +236,33 @@ function SortingVisualizer({ slug }: { slug: string }) {
     if (timerRef.current) clearInterval(timerRef.current);
   };
 
+  const fullReset = () => {
+    resetAnimationState();
+    onReset();
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputStr(e.target.value);
     const values = e.target.value.split(",").map(v => parseInt(v.trim())).filter(v => !isNaN(v));
     if (values.length > 0) {
       setArray(values);
-      setSortedIndices([]);
-      setActiveIndices([]);
-      setCompareIndices([]);
+      resetAnimationState();
       setStepDescription("Custom array loaded");
-      setIsPlaying(false);
-      generatorRef.current = null;
-      if (timerRef.current) clearInterval(timerRef.current);
     }
   };
 
+  // Re-initialize generator if array changes and we are not playing? 
+  // actually usually we want to stop if array changes externally
   useEffect(() => {
-    resetArray();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // If slug changes, we might want to reset, but parent handles that?
+    // Parent calls onReset when slug changes.
   }, [slug]);
 
   const step = () => {
     if (!generatorRef.current) {
       const algoFunc = sortingAlgorithms[slug as keyof typeof sortingAlgorithms];
       if (algoFunc) {
-        generatorRef.current = algoFunc(array);
+        generatorRef.current = algoFunc([...array]); // Pass copy to avoid direct mutation issues in generator
       } else {
         return;
       }
@@ -191,7 +304,7 @@ function SortingVisualizer({ slug }: { slug: string }) {
       if (timerRef.current) clearInterval(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPlaying, speed, array]);
+  }, [isPlaying, speed, array]); // Array dependency might cause loops if not careful
 
   return (
     <div className="flex flex-col h-full">
@@ -230,7 +343,7 @@ function SortingVisualizer({ slug }: { slug: string }) {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 w-full md:w-auto">
               <div className="flex items-center gap-2 bg-secondary/50 p-1 rounded-full border border-border/50">
-                <Button variant="ghost" size="icon" onClick={resetArray} className="rounded-full hover:bg-background hover:shadow-sm transition-all h-10 w-10">
+                <Button variant="ghost" size="icon" onClick={fullReset} className="rounded-full hover:bg-background hover:shadow-sm transition-all h-10 w-10">
                   <RotateCcw className="h-4 w-4" />
                 </Button>
                 <Button
@@ -287,10 +400,18 @@ function SortingVisualizer({ slug }: { slug: string }) {
   );
 }
 
-function SearchingVisualizer({ slug }: { slug: string }) {
-  const [array, setArray] = useState<number[]>([]);
-  const [inputStr, setInputStr] = useState("");
-  const [target, setTarget] = useState<number>(0);
+interface SearchingProps {
+  slug: string;
+  array: number[];
+  setArray: (arr: number[]) => void;
+  inputStr: string;
+  setInputStr: (s: string) => void;
+  target: number;
+  setTarget: (t: number) => void;
+  onReset: () => void;
+}
+
+function SearchingVisualizer({ slug, array, setArray, inputStr, setInputStr, target, setTarget, onReset }: SearchingProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(50);
   const [stepDescription, setStepDescription] = useState("Ready to start");
@@ -301,20 +422,18 @@ function SearchingVisualizer({ slug }: { slug: string }) {
   const generatorRef = useRef<Generator<any> | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  const resetArray = () => {
-    const newArray = Array.from({ length: 16 }, () => Math.floor(Math.random() * 99) + 1);
-    if (slug === "binary-search") {
-      newArray.sort((a, b) => a - b);
-    }
-    setArray(newArray);
-    setInputStr(newArray.join(", "));
-    setTarget(newArray[Math.floor(Math.random() * newArray.length)]);
+  const resetAnimationState = () => {
     setActiveIndices([]);
     setFoundIndex(null);
     setStepDescription("Ready to start");
     setIsPlaying(false);
     generatorRef.current = null;
     if (timerRef.current) clearInterval(timerRef.current);
+  };
+
+  const fullReset = () => {
+    resetAnimationState();
+    onReset();
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -325,19 +444,10 @@ function SearchingVisualizer({ slug }: { slug: string }) {
         values.sort((a, b) => a - b);
       }
       setArray(values);
-      setActiveIndices([]);
-      setFoundIndex(null);
+      resetAnimationState();
       setStepDescription("Custom array loaded");
-      setIsPlaying(false);
-      generatorRef.current = null;
-      if (timerRef.current) clearInterval(timerRef.current);
     }
   };
-
-  useEffect(() => {
-    resetArray();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
 
   const step = () => {
     if (!generatorRef.current) {
@@ -437,7 +547,7 @@ function SearchingVisualizer({ slug }: { slug: string }) {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 w-full md:w-auto">
               <div className="flex items-center gap-2 bg-secondary/50 p-1 rounded-full border border-border/50">
-                <Button variant="ghost" size="icon" onClick={resetArray} className="rounded-full hover:bg-background hover:shadow-sm transition-all h-10 w-10">
+                <Button variant="ghost" size="icon" onClick={fullReset} className="rounded-full hover:bg-background hover:shadow-sm transition-all h-10 w-10">
                   <RotateCcw className="h-4 w-4" />
                 </Button>
                 <Button
@@ -505,9 +615,16 @@ function SearchingVisualizer({ slug }: { slug: string }) {
   );
 }
 
-function GraphVisualizer({ slug }: { slug: string }) {
+interface GraphProps {
+  slug: string;
+  graph: number[][];
+  setGraph: (g: number[][]) => void;
+  onReset: () => void;
+}
+
+function GraphVisualizer({ slug, graph, onReset }: GraphProps) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [graph, setGraph] = useState(defaultGraph);
+  // const [graph, setGraph] = useState(defaultGraph); // NOW USING PROP
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(50);
@@ -530,7 +647,7 @@ function GraphVisualizer({ slug }: { slug: string }) {
     { x: 15, y: 35 },
   ];
 
-  const reset = () => {
+  const resetAnimationState = () => {
     setVisitedNodes([]);
     setActiveNode(null);
     setQueueNodes([]);
@@ -540,8 +657,13 @@ function GraphVisualizer({ slug }: { slug: string }) {
     if (timerRef.current) clearInterval(timerRef.current);
   };
 
+  const fullReset = () => {
+    resetAnimationState();
+    onReset();
+  };
+
   useEffect(() => {
-    reset();
+    resetAnimationState();
   }, [slug]);
 
   const step = () => {
@@ -669,7 +791,7 @@ function GraphVisualizer({ slug }: { slug: string }) {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 w-full md:w-auto">
               <div className="flex items-center gap-2 bg-secondary/50 p-1 rounded-full border border-border/50">
-                <Button variant="ghost" size="icon" onClick={reset} className="rounded-full hover:bg-background hover:shadow-sm transition-all h-10 w-10">
+                <Button variant="ghost" size="icon" onClick={fullReset} className="rounded-full hover:bg-background hover:shadow-sm transition-all h-10 w-10">
                   <RotateCcw className="h-4 w-4" />
                 </Button>
                 <Button
@@ -712,6 +834,77 @@ function GraphVisualizer({ slug }: { slug: string }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function CodeView({ slug, data }: { slug: string, data: any }) {
+  const snippetGenerator = codeSnippets[slug as keyof typeof codeSnippets];
+  const snippets = snippetGenerator ? snippetGenerator(data) : null;
+  const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState("c");
+
+  if (!snippets) {
+    return (
+      <div className="flex items-center justify-center h-full text-muted-foreground p-6 bg-card/50 backdrop-blur-md rounded-xl border border-border/50">
+        Code snippets not available for this algorithm.
+      </div>
+    );
+  }
+
+  const handleCopy = () => {
+    const code = snippets[activeTab as keyof typeof snippets];
+    if (code) {
+      navigator.clipboard.writeText(code);
+      setCopied(true);
+      toast.success("Code copied to clipboard!", { className: "font-serif" });
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-background/50 backdrop-blur-md p-6 overflow-hidden">
+      <Tabs defaultValue="c" className="flex flex-col h-full" onValueChange={setActiveTab}>
+        <div className="flex items-center justify-between mb-4">
+          <TabsList className="bg-secondary/50 border border-border/50">
+            <TabsTrigger value="c" className="px-4 font-mono font-bold">C</TabsTrigger>
+            <TabsTrigger value="java" className="px-4 font-mono font-bold">Java</TabsTrigger>
+            <TabsTrigger value="python" className="px-4 font-mono font-bold">Python</TabsTrigger>
+          </TabsList>
+
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2 bg-secondary/30 hover:bg-secondary/50 border-border/50"
+            onClick={handleCopy}
+          >
+            {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+            {copied ? "Copied" : "Copy Code"}
+          </Button>
+        </div>
+
+        <div className="flex-1 bg-card border border-border/50 rounded-xl overflow-hidden relative group">
+          <TabsContent value="c" className="h-full m-0 p-0">
+            <ScrollAreaCode code={snippets.c} language="c" />
+          </TabsContent>
+          <TabsContent value="java" className="h-full m-0 p-0">
+            <ScrollAreaCode code={snippets.java} language="java" />
+          </TabsContent>
+          <TabsContent value="python" className="h-full m-0 p-0">
+            <ScrollAreaCode code={snippets.python} language="python" />
+          </TabsContent>
+        </div>
+      </Tabs>
+    </div>
+  );
+}
+
+function ScrollAreaCode({ code, language }: { code: string; language: string }) {
+  return (
+    <div className="h-full overflow-auto custom-scrollbar p-6 font-mono text-sm leading-relaxed">
+      <pre className="text-foreground/90">
+        <code className={`language-${language}`}>{code}</code>
+      </pre>
     </div>
   );
 }
